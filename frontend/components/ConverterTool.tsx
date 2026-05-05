@@ -23,7 +23,7 @@ export default function ConverterTool({ defaultUrl = "" }: { defaultUrl?: string
     if (!url) return;
     setFetchingInfo(type);
     try {
-      const API = "http://localhost:5000";
+      const API = "https://ahmconv.onrender.com";
       const res = await fetch(`${API}/api/info?url=${encodeURIComponent(url)}`);
       if (!res.ok) throw new Error("Failed to fetch info");
       const data = await res.json();
