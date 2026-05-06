@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 type MediaInfo = {
   title: string;
@@ -29,7 +30,7 @@ export default function ConverterTool({ defaultUrl = "" }: { defaultUrl?: string
       const data = await res.json();
       setMediaInfo({ title: data.title, thumbnail: data.thumbnail, type });
       setQuality(type === "mp3" ? "192K" : "720");
-    } catch (err) {
+    } catch (_err) {
       alert("Error fetching video info. Please check the URL.");
     } finally {
       setFetchingInfo(null);
@@ -81,7 +82,7 @@ export default function ConverterTool({ defaultUrl = "" }: { defaultUrl?: string
           }
         }, 100);
       }, 1500);
-    } catch(err) {
+    } catch(_err) {
       alert("Error processing download. Please try again.");
     } finally {
       setLoading(null);
@@ -207,7 +208,7 @@ export default function ConverterTool({ defaultUrl = "" }: { defaultUrl?: string
         )}
 
         <p className="mt-6 text-xs text-gray-500">
-          By using our service you are accepting our <a href="/terms" className="text-purple-400 hover:underline">Terms of Use</a>.
+          By using our service you are accepting our <Link href="/terms" className="text-purple-400 hover:underline">Terms of Use</Link>.
         </p>
       </div>
     </div>

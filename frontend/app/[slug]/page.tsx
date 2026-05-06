@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import seoDataList from '../../data/seoPages.json';
 import ConverterTool from '../../components/ConverterTool';
+import SchemaMarkup from '../../components/seo/SchemaMarkup';
+import { generateCanonical, generateFaqSchema, generateWebPageSchema, generateBreadcrumbs, SITE_URL, SITE_NAME } from '../../lib/seo/utils';
 
 export function generateStaticParams() {
   return seoDataList.map((page) => ({
@@ -19,9 +21,35 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     };
   }
 
+  const url = generateCanonical(page.slug);
+
   return {
     title: page.title,
     description: page.description,
+    alternates: {
+      canonical: url,
+    },
+    openGraph: {
+      title: page.title,
+      description: page.description,
+      url: url,
+      type: 'article',
+      siteName: SITE_NAME,
+      images: [
+        {
+          url: `${SITE_URL}/logo.png`,
+          width: 1200,
+          height: 630,
+          alt: page.title,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: page.title,
+      description: page.description,
+      images: [`${SITE_URL}/logo.png`],
+    },
   };
 }
 
@@ -32,9 +60,20 @@ export default function SeoPage({ params }: { params: { slug: string } }) {
     notFound();
   }
 
+  const schemas = [
+    generateWebPageSchema(page.title, page.description, page.slug),
+    generateFaqSchema(page.faqs),
+    generateBreadcrumbs([
+      { name: 'Home', url: '/' },
+      { name: page.keyword || page.h1, url: `/${page.slug}` },
+    ]),
+  ];
+
   return (
-    <div className="min-h-screen pt-32 pb-16 px-4">
-      <div className="max-w-5xl mx-auto space-y-16">
+    <>
+      <SchemaMarkup schemas={schemas} />
+      <div className="min-h-screen pt-32 pb-16 px-4">
+        <div className="max-w-5xl mx-auto space-y-16">
         
         {/* Header section */}
         <div className="text-center space-y-6">
@@ -54,13 +93,23 @@ export default function SeoPage({ params }: { params: { slug: string } }) {
         {/* Content Section */}
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 sm:p-12 space-y-12 shadow-2xl">
           
-          <section className="space-y-6 text-gray-300 leading-relaxed text-lg">
-            <p>
-              {page.content.p1.split(/\*\*(.*?)\*\*/g).map((part, i) => i % 2 === 1 ? <strong key={i} className="text-white">{part}</strong> : part)}
-            </p>
-            <p>
-              {page.content.p2.split(/\*\*(.*?)\*\*/g).map((part, i) => i % 2 === 1 ? <strong key={i} className="text-white">{part}</strong> : part)}
-            </p>
+          <section className="space-y-10 text-gray-300 leading-relaxed text-lg">
+            {[page.content.p1, page.content.p2].map((text, idx) => {
+              const parts = text.split(/\*\*(.*?)\*\*/g);
+              if (parts.length >= 3 && parts[0] === "") {
+                return (
+                  <div key={idx} className="space-y-3">
+                    <h2 className="text-2xl font-bold text-white">{parts[1]}</h2>
+                    <p>{parts.slice(2).join('')}</p>
+                  </div>
+                );
+              }
+              return (
+                <p key={idx}>
+                  {parts.map((part, i) => i % 2 === 1 ? <strong key={i} className="text-white">{part}</strong> : part)}
+                </p>
+              );
+            })}
           </section>
 
           <div className="grid md:grid-cols-2 gap-12 pt-8 border-t border-white/10">
@@ -123,6 +172,7 @@ export default function SeoPage({ params }: { params: { slug: string } }) {
                 key={i} 
                 href={`/${link.slug}`}
                 className="bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white px-5 py-2.5 rounded-full text-sm transition-all capitalize hover:border-purple-500/50 hover:shadow-[0_0_15px_rgba(147,51,234,0.3)]"
+                title={link.title}
               >
                 {link.title}
               </Link>
@@ -132,5 +182,6 @@ export default function SeoPage({ params }: { params: { slug: string } }) {
 
       </div>
     </div>
+    </>
   );
 }
