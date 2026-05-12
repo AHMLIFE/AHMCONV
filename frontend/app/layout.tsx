@@ -10,6 +10,12 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+
+  // 🔥 GOOGLE VERIFICATION ADDED
+  verification: {
+    google: "3I_bocr_dnrCgLT0lZMivgRqGDYVq3jcpF-7mI6SKmQ",
+  },
+
   title: {
     default: "AHMCONV - Fast & Free Online Media Converter",
     template: "%s | AHMCONV"
